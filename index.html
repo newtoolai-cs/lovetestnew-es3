@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Prueba de Amor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&family=Roboto:wght@300;400;700&display=swap');
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: #d9c4b8;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  font-family: 'Roboto', sans-serif;
+}
+
+.app {
+  width: 100%;
+  max-width: 390px;
+  height: 100vh;
+  background: linear-gradient(180deg, #f0e6e0 0%, #e8d5d0 40%, #ddc8c0 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  position: relative;
+  overflow: hidden;
+}
+
+/* floating hearts background */
+.bg-hearts {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 0;
+}
+.bh {
+  position: absolute;
+  bottom: -60px;
+  opacity: 0;
+  animation: floatBH linear infinite;
+}
+@keyframes floatBH {
+  0%   { transform: translateY(0)      rotate(0deg);  opacity: 0; }
+  5%   { opacity: 0.22; }
+  85%  { opacity: 0.18; }
+  100% { transform: translateY(-105vh) rotate(25deg); opacity: 0; }
+}
+
+/* TITLE */
+.title-bar {
+  width: 100%;
+  text-align: center;
+  z-index: 1;
+}
+.title-bar h1 {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: clamp(22px, 7vw, 30px);
+  font-weight: 600;
+  font-style: italic;
+  color: #7a2038;
+  letter-spacing: 1px;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+}
+
+/* CARD */
+.card {
+  width: calc(100% - 40px);
+  background: #fdf0ec;
+  border-radius: 4px;
+  padding: 24px 20px;
+  border: 1px solid #e8ccc8;
+  box-shadow: 0 2px 8px rgba(80,20,30,0.18), 0 1px 2px rgba(80,20,30,0.1);
+  z-index: 1;
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e8ccc8;
+  margin-bottom: 18px;
+}
+.name-row:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+/* SVG person icons */
+.person-icon {
+  width: clamp(38px, 10vw, 52px);
+  height: clamp(52px, 14vw, 72px);
+  flex-shrink: 0;
+}
+
+.name-input {
+  flex: 1;
+  border: none;
+  border-bottom: 1.5px solid #a0526a;
+  outline: none;
+  font-family: 'Roboto', sans-serif;
+  font-size: clamp(17px, 4.5vw, 22px);
+  font-weight: 400;
+  color: #4a1a28;
+  background: transparent;
+  padding: 4px 0;
+  -webkit-appearance: none;
+}
+.name-input::placeholder { color: #c4a0a8; }
+.name-input:focus { border-bottom-color: #7a2038; }
+
+/* BUTTON */
+.btn-calcular {
+  width: calc(100% - 40px);
+  height: 56px;
+  background: #9e2040;
+  border: none;
+  border-radius: 4px;
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 3px 0px #6e1030, 0 4px 10px rgba(100,20,40,0.3);
+  z-index: 1;
+  -webkit-appearance: none;
+}
+.btn-calcular:active { transform: scale(0.98); }
+
+/* ── RESULT SCREEN ── */
+#screen-result {
+  display: none;
+  width: 100%;
+  height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-evenly;
+  position: relative;
+  z-index: 1;
+}
+
+/* big circle with heart */
+.circle-wrap {
+  position: relative;
+  width: clamp(180px, 55vw, 240px);
+  height: clamp(180px, 55vw, 240px);
+  z-index: 1;
+}
+
+.big-circle {
+  width: clamp(180px, 55vw, 240px);
+  height: clamp(180px, 55vw, 240px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #c0405a, #7a1030);
+  box-shadow: 0 6px 24px rgba(100,20,40,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.big-circle.spinning {
+  animation: coinFlip 0.6s ease-in-out infinite;
+}
+@keyframes coinFlip {
+  0%   { transform: rotateY(0deg)    scaleX(1);    }
+  25%  { transform: rotateY(0deg)    scaleX(0.05); }
+  50%  { transform: rotateY(180deg)  scaleX(0.05); }
+  75%  { transform: rotateY(180deg)  scaleX(1);    }
+  100% { transform: rotateY(360deg)  scaleX(1);    }
+}
+.big-circle.done {
+  animation: circlePulse 1.8s ease-in-out infinite;
+}
+@keyframes circlePulse {
+  0%,100% { transform: scale(1);    box-shadow: 0 6px 24px rgba(100,20,40,0.5); }
+  50%      { transform: scale(1.04); box-shadow: 0 10px 30px rgba(100,20,40,0.65); }
+}
+
+/* white heart inside circle */
+.inner-heart {
+  width: clamp(80px, 25vw, 110px);
+  height: clamp(72px, 23vw, 100px);
+}
+
+/* percent over circle */
+.circle-pct {
+  position: absolute;
+  bottom: 28px;
+  left: 0; right: 0;
+  text-align: center;
+  font-size: clamp(28px, 8vw, 38px);
+  font-weight: 700;
+  color: rgba(255,255,255,0.95);
+  text-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
+
+/* names under circle */
+.result-names {
+  font-family: 'Crimson Text', Georgia, serif;
+  font-size: clamp(20px, 5.5vw, 28px);
+  font-weight: 400;
+  font-style: italic;
+  color: #6a2030;
+  letter-spacing: 2px;
+  z-index: 1;
+  text-align: center;
+}
+
+/* message */
+.result-msg {
+  font-size: 15px;
+  font-weight: 500;
+  color: #7a2038;
+  text-align: center;
+  padding: 0 24px;
+  min-height: 22px;
+  z-index: 1;
+}
+
+/* retry */
+.btn-retry {
+  width: calc(100% - 40px);
+  height: 50px;
+  background: transparent;
+  border: 1.5px solid #9e2040;
+  border-radius: 4px;
+  font-family: 'Roboto', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #7a2038;
+  letter-spacing: 2px;
+  cursor: pointer;
+  z-index: 1;
+  -webkit-appearance: none;
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- floating bg hearts -->
+  <div class="bg-hearts" id="bgHearts"></div>
+
+  <!-- ── FORM SCREEN ── -->
+  <div id="screen-form" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:0;justify-content:space-evenly;height:100vh;z-index:1;">
+
+    <div class="title-bar">
+      <h1>Prueba de Amor</h1>
+    </div>
+
+    <div class="card">
+      <!-- Female row -->
+      <div class="name-row">
+        <svg class="person-icon" viewBox="0 0 52 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- head -->
+          <circle cx="26" cy="12" r="10" fill="#c25c3a"/>
+          <!-- dress body -->
+          <path d="M10 68 L18 38 Q20 34 26 34 Q32 34 34 38 L42 68 Z" fill="#c25c3a"/>
+          <!-- arms -->
+          <line x1="14" y1="44" x2="4"  y2="56" stroke="#c25c3a" stroke-width="5" stroke-linecap="round"/>
+          <line x1="38" y1="44" x2="48" y2="56" stroke="#c25c3a" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <input class="name-input" id="name-f" type="text" maxlength="14" placeholder="Nombre de ella" autocomplete="off">
+      </div>
+      <!-- Male row -->
+      <div class="name-row">
+        <svg class="person-icon" viewBox="0 0 52 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- head -->
+          <circle cx="26" cy="12" r="10" fill="#1565c0"/>
+          <!-- torso -->
+          <rect x="16" y="26" width="20" height="24" rx="4" fill="#1565c0"/>
+          <!-- legs -->
+          <rect x="16" y="48" width="8"  height="22" rx="4" fill="#1565c0"/>
+          <rect x="28" y="48" width="8"  height="22" rx="4" fill="#1565c0"/>
+          <!-- arms -->
+          <line x1="16" y1="32" x2="4"  y2="46" stroke="#1565c0" stroke-width="5" stroke-linecap="round"/>
+          <line x1="36" y1="32" x2="48" y2="46" stroke="#1565c0" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <input class="name-input" id="name-m" type="text" maxlength="14" placeholder="Nombre de él" autocomplete="off">
+      </div>
+    </div>
+
+    <button class="btn-calcular" onclick="calcular()">CALCULAR</button>
+
+  </div>
+
+  <!-- ── RESULT SCREEN ── -->
+  <div id="screen-result">
+
+    <div class="circle-wrap">
+      <div class="big-circle">
+        <!-- white heart SVG -->
+        <svg class="inner-heart" viewBox="0 0 110 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M55 90 C55 90 5 55 5 28 C5 12 17 2 30 2 C40 2 49 8 55 17 C61 8 70 2 80 2 C93 2 105 12 105 28 C105 55 55 90 55 90Z" fill="white"/>
+        </svg>
+      </div>
+      <div class="circle-pct" id="res-pct">0%</div>
+    </div>
+
+    <div class="result-names" id="res-names"></div>
+    <div class="result-msg"   id="res-msg"></div>
+    <button class="btn-retry" onclick="retry()">↩ Intentar de nuevo</button>
+
+  </div>
+
+</div>
+
+<script>
+// floating hearts bg — many, spread across full screen height
+const bhEl = document.getElementById('bgHearts');
+const heartSizes = [12, 16, 20, 24, 28, 32, 14, 18];
+const heartColors = ['#9e2040','#c04060','#d48090','#7a1030','#b06070'];
+for (let i = 0; i < 30; i++) {
+  const d = document.createElement('div');
+  d.className = 'bh';
+  const sz  = heartSizes[i % heartSizes.length];
+  const col = heartColors[i % heartColors.length];
+  d.innerHTML = `<svg width="${sz}" height="${sz}" viewBox="0 0 30 28" fill="none"><path d="M15 26C15 26 1 17 1 8C1 3 5 0 9 0C12 0 14 2 15 4C16 2 18 0 21 0C25 0 29 3 29 8C29 17 15 26 15 26Z" fill="${col}"/></svg>`;
+  d.style.left             = (Math.random() * 102 - 1) + '%';
+  d.style.animationDuration  = (7 + Math.random() * 9) + 's';
+  d.style.animationDelay     = (Math.random() * 14) + 's';
+  bhEl.appendChild(d);
+}
+
+function puntuacion(a, b) {
+  const s = (a + b).toLowerCase();
+  let n = 0;
+  for (let c of s) n += c.charCodeAt(0);
+  return ((n * 19 + a.length * 37 + b.length * 29) % 62) + 38;
+}
+
+const mensajes = [
+  [90, "💕 ¡Amor eterno! Están hechos el uno para el otro."],
+  [75, "❤️ ¡Gran compatibilidad! El amor está en el aire."],
+  [60, "🌸 ¡Buenas vibraciones! Pueden llegar lejos juntos."],
+  [45, "😊 Hay chispa. ¡Denle una oportunidad al amor!"],
+  [30, "🤔 Complicado… pero el amor todo lo puede."],
+  [0,  "😅 Quizás mejor como amigos, ¡por ahora!"]
+];
+
+function calcular() {
+  const f = document.getElementById('name-f').value.trim();
+  const m = document.getElementById('name-m').value.trim();
+  if (!f || !m) { alert('¡Por favor ingresa ambos nombres!'); return; }
+
+  const sc = puntuacion(f, m);
+
+  document.getElementById('screen-form').style.display = 'none';
+  const res = document.getElementById('screen-result');
+  res.style.display = 'flex';
+
+  document.getElementById('res-names').textContent = f + '  &  ' + m;
+  document.getElementById('res-pct').textContent   = '';
+  document.getElementById('res-msg').textContent   = '';
+
+  // Phase 1: coin-flip spin for 2.4s
+  const circle = document.querySelector('.big-circle');
+  circle.classList.remove('done');
+  circle.classList.add('spinning');
+
+  setTimeout(() => {
+    // Phase 2: stop spinning, count up percent
+    circle.classList.remove('spinning');
+    circle.classList.add('done');
+
+    let cur = 0;
+    document.getElementById('res-pct').textContent = '0%';
+    const iv = setInterval(() => {
+      cur++;
+      document.getElementById('res-pct').textContent = cur + '%';
+      if (cur >= sc) {
+        clearInterval(iv);
+        let msg = '';
+        for (const [mn, m2] of mensajes) { if (sc >= mn) { msg = m2; break; } }
+        document.getElementById('res-msg').textContent = msg;
+      }
+    }, 28);
+  }, 2400);
+}
+
+function retry() {
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-form').style.display   = 'flex';
+  document.getElementById('name-f').value = '';
+  document.getElementById('name-m').value = '';
+  const circle = document.querySelector('.big-circle');
+  circle.classList.remove('spinning','done');
+}
+</script>
+</body>
+</html>
